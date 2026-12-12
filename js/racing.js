@@ -253,7 +253,8 @@
   }
 
   function spawnBurst(particles, cx, cy, color, count) {
-    count = count || 16;
+    if(window.KAT_Worlds.reducedMotion())return;
+    count = Math.min(count || 16,64-particles.length);
     for (let i = 0; i < count; i++) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.9;
       const spd = 1.6 + Math.random() * 3.0;
@@ -271,7 +272,7 @@
     ctx.save();
     arr.forEach(p => {
       ctx.globalAlpha = Math.max(0, p.alpha);
-      ctx.shadowBlur = 8; ctx.shadowColor = p.color;
+      ctx.globalCompositeOperation='lighter';
       ctx.fillStyle = p.color;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.sz, 0, Math.PI * 2); ctx.fill();
     });
@@ -771,6 +772,7 @@
       const next = Math.max(0, Math.min(cfg.lanes - 1, state.lane + delta));
       if (next === state.lane) return;
       state.lane = next;
+      if(window.KAT_Worlds.reducedMotion())state.laneVisual=next;
       playSwerveSound(); haptic([12]);
     }
     function doBoost() {
@@ -1076,6 +1078,7 @@
             <button class="btn-primary" id="rc-back-btn" style="background:var(--card2)">${t(lang,'back')}</button>
           </div>
         </div>`;
+      if(state.won)window.KAT_Worlds.recap(els.overlay,world.rounds[world.rounds.length-1]);
       if (hasNext) {
         els.overlay.querySelector('#rc-next-btn').addEventListener('click', () => {
           if (!alive) return; teardown(); opts.startWorld(worldIdx + 1);
@@ -1129,7 +1132,9 @@
         if (s.y > els.height + 60) { state.spawned.splice(i, 1); continue; }
 
         const sameLane = s.lane === state.lane;
-        const closeEnough = Math.abs(s.y - carY) < 22;
+        // Sweep the entire step so a boosted kart cannot skip a token.
+        const radius = s.kind === 'hazard' ? 22 : (tier === 'cute' ? 27 : 22);
+        const closeEnough = s.y > carY-radius && s.y-dy < carY+radius;
         if (sameLane && closeEnough) {
           if (s.kind === 'letter') { collectLetter(s); state.spawned.splice(i, 1); }
           else if (s.kind === 'coin') { collectCoin(s); state.spawned.splice(i, 1); }
@@ -1146,6 +1151,13 @@
     /* ─── RENDER ──────────────────────────────────────────────────── */
     function draw(now) {
       window.KAT_Worlds.race(els.ctx,els.width,els.height,state,cfg,worldIdx,now,SKINS[state.vehicle]);
+      if(particles.length && !window.KAT_Worlds.reducedMotion()){
+        els.ctx.save();
+        const q=window.KAT_Worlds.project(els.width,els.height,cfg.lanes,state.lane, state.carY);
+        els.ctx.translate(q.x,q.y);els.ctx.scale(q.scale,q.scale);
+        els.ctx.translate(-laneX(state.lane),-state.carY);
+        drawParticles(els.ctx,particles);els.ctx.restore();
+      }
     }
 
   } // end RaceRun

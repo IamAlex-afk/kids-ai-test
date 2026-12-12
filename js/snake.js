@@ -658,7 +658,8 @@
       const avH = Math.max(180, wrap.clientHeight - 2);
       const maxCols={tiny:9,child:11,teen:13,adult:14}[age];
       const minCols=age==='tiny'?7:9;
-      const targetCols=Math.max(minCols,Math.min(maxCols,Math.floor(avW/(age==='tiny'?52:cfg.cell))));
+      const wideCols=Math.min(maxCols+5,Math.round(7*avW/avH));
+      const targetCols=Math.max(minCols,wideCols,Math.min(maxCols,Math.floor(avW/(age==='tiny'?52:cfg.cell))));
       cfg.cell = Math.floor(avW / targetCols);
       cfg.cols = Math.max(minCols, Math.floor(avW / cfg.cell));
       cfg.rows = Math.max(7, Math.min(14, Math.floor(avH / cfg.cell)));
@@ -972,10 +973,16 @@
       function drawPickup(tok, good) {
         const x=tok.x*cell+cell/2, y=tok.y*cell+cell/2;
         if(good) {
+          art.glow(ctx,x,y,cell*.92,cell*.92,'#ffcf36',.8);
           ctx.strokeStyle='#b8ffe5'; ctx.lineWidth=2;
           ctx.beginPath();ctx.ellipse(x,y,cell*.44,cell*.44,0,0,Math.PI*2);ctx.stroke();
         }
-        art.token(ctx,x,y,tok.text,good?'letter':'fake',cell*.35,sizing.maxW);
+        const width=Math.min(sizing.maxW,W-4);
+        // Only shift long labels at the edge. Keep a marker in the actual cell.
+        const labelWidth=Math.min(width,Math.max(cell*.7,Array.from(tok.text).length*cell*.32+14));
+        const cx=Math.max(labelWidth/2+2,Math.min(W-labelWidth/2-2,x));
+        art.token(ctx,cx,y,tok.text,good?'letter':'fake',cell*.35,labelWidth);
+        if(Math.abs(cx-x)>2)art.oval(ctx,x,y+cell*.31,cell*.08,cell*.06,good?'#fff875':'#ff7955');
       }
       if(target) drawPickup(target,true);
       (decoyList||[]).forEach(d=>drawPickup(d,false));

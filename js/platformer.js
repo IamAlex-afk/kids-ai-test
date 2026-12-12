@@ -141,7 +141,7 @@
   // current low-res Kenney recolor — see the drawRobot() call site.
   const FORCE_SPRITE_ROBOT = false;
   (function preloadRobotSprite() {
-    if (!ROBOT_SPRITE.src) return;
+    if (!FORCE_SPRITE_ROBOT || !ROBOT_SPRITE.src) return;
     const img = new Image();
     img.onload = () => { _robotImg = img; _robotImgReady = true; };
     img.onerror = () => { _robotImgReady = false; };
@@ -160,15 +160,14 @@
     stars:  ['assets/bg-stars.png', 'assets/bg-stars-blue.png', 'assets/bg-stars-purple.png', 'assets/bg-stars-darkpurple.png'],
   };
   const _bgImg = {}, _bgReady = {};
-  Object.keys(BG_IMAGES).forEach(mood => {
-    _bgImg[mood] = []; _bgReady[mood] = [];
-    BG_IMAGES[mood].forEach((src, i) => {
-      const img = new Image();
-      img.onload = () => { _bgImg[mood][i] = img; _bgReady[mood][i] = true; };
-      img.onerror = () => { _bgReady[mood][i] = false; };
-      img.src = src;
-    });
-  });
+  // Legacy tiled backgrounds are not used by the workshop renderer.
+  function ensureTile(mood,i) {
+    _bgImg[mood] ||= []; _bgReady[mood] ||= [];
+    if(_bgImg[mood][i])return;
+    const img=_bgImg[mood][i]=new Image();
+    img.onload=()=>{_bgReady[mood][i]=true;};
+    img.src=BG_IMAGES[mood][i];
+  }
   function bgModeFor(age) { return (age === 'tiny' || age === 'child') ? 'clouds' : 'stars'; }
 
   // Picks the right animation name from the same state flags drawRobot()
@@ -984,7 +983,7 @@
       const coinCount = 2 + Math.floor(Math.random() * 2);
       const baseY = state.groundY - p.yOff - 18;
       for (let i = 0; i < coinCount; i++) {
-        state.spawned.push({ kind: 'coin', x: x1 + (width / (coinCount + 1)) * (i + 1), y: baseY, w: 14, h: 14 });
+        state.spawned.push({ kind: 'coin', platform:p, x: x1 + (width / (coinCount + 1)) * (i + 1), y: baseY, w: 14, h: 14 });
       }
     }
     function platformY(p) {
@@ -1193,6 +1192,7 @@
             <button class="btn-primary" id="pf-back-btn" style="background:var(--card2)">${t(lang,'back')}</button>
           </div>
         </div>`;
+      if(state.won)window.KAT_Worlds.recap(els.overlay,world.rounds[world.rounds.length-1]);
       if (hasNext) {
         els.overlay.querySelector('#pf-next-btn').addEventListener('click', () => {
           if (!alive) return; teardown(); opts.startWorld(worldIdx + 1);
@@ -1291,6 +1291,10 @@
       for (let i = state.spawned.length - 1; i >= 0; i--) {
         const s = state.spawned[i];
         s.x -= dx;
+        if(s.platform) {
+          if(s.platform.gone)delete s.platform;
+          else s.y=platformY(s.platform)-18;
+        }
         if (magnetActive && s.kind === 'letter') {
           const d = Math.abs(s.x - player.x);
           if (d < 100) s.x -= Math.sign(s.x - player.x) * Math.min(d, 6 * (dt / 16.6));
@@ -1403,6 +1407,7 @@
       const mode = bgModeFor(age);
       const variants = BG_IMAGES[mode] || [];
       const vi = variants.length ? worldIdx % variants.length : 0;
+      ensureTile(mode,vi);
       const isRepeat = variants.length > 0 && worldIdx >= variants.length;
       if (mode === 'clouds') {
         drawSun(ctx, W, H);
@@ -1438,7 +1443,7 @@
 
     function draw(now) {
       const ctx=els.ctx,W=els.width,H=els.height, art=window.KAT_Worlds, p=art.palette(worldIdx);
-      ctx.save(); art.background(ctx,W,H,worldIdx);
+      ctx.save(); art.background(ctx,W,H,worldIdx,state.worldX);
       // One camera transform applies to the ground, robot and pickups alike.
       // Collision coordinates are unchanged; the closer camera makes details legible.
       // The viewport transform scales the entire world uniformly.
@@ -1446,13 +1451,25 @@
       state.platforms.forEach(platform=>{
         if(platform.gone) return;
         const py=platformY(platform), unstable=platform.kind==='unstable';
+        ctx.fillStyle=unstable?'#934853':'#215572';
+        ctx.beginPath();ctx.moveTo(platform.x1,py+10);ctx.lineTo(platform.x2,py+10);
+        ctx.lineTo(platform.x2-14,py+25);ctx.lineTo(platform.x1+14,py+25);ctx.fill();
+        art.glow(ctx,(platform.x1+platform.x2)/2,py+18,(platform.x2-platform.x1)/2,11,unstable?'#ff6430':'#00ceff');
         art.slab(ctx,platform.x1,py,platform.x2-platform.x1,12,unstable?'#f8d99e':p.light,unstable?'#ba9463':p.edge,6);
       });
       state.spawned.forEach(s=>{ctx.save();ctx.translate(s.x,s.y);art.pickup(ctx,s,16);ctx.restore();});
       state.projectiles.forEach(pr=>art.oval(ctx,pr.x,pr.y,5,3,'#bb7828'));
       ctx.save();
       if(state.sliding && cfg.slide) { ctx.translate(player.x,player.y); ctx.scale(1,.6); ctx.translate(-player.x,-player.y); }
-      if(!player.onGround)art.oval(ctx,player.x,state.groundY+3,16,3,'#314f4933');
+      if(!player.onGround) {
+        let surface=state.groundY;
+        for(const platform of state.platforms) {
+          if(platform.gone || player.x<platform.x1 || player.x>platform.x2)continue;
+          const y=platformY(platform);
+          if(y>=player.y)surface=Math.min(surface,y);
+        }
+        art.oval(ctx,player.x,surface+3,Math.max(7,17-(surface-player.y)*.06),3,'#0a285368');
+      }
       art.robot(ctx,player.x,player.y-19,46,{now:state.paused?0:now,parts:state.parts,color:SKINS[getSkin()]||p.accent,hurt:now<player.hurtUntil,shielded:state.shield,airborne:!player.onGround,jumpBoost:effects.active('jump'),magnet:effects.active('magnet')});
       ctx.restore();
       if(!art.reducedMotion()) drawParticles(ctx,particles);

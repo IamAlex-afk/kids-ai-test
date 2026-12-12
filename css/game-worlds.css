@@ -170,3 +170,72 @@ body.game-fullscreen #game > .gw-session { width:100%; max-width:none; }
 .gw-session .gw-next-place { font-size:.9rem; background:#dceee2; border-radius:12px; padding:8px; }
 @media(max-width:480px){.gw-level-grid{grid-template-columns:1fr 1fr;gap:10px}.gw-level-card{padding:7px 7px 12px;font-size:.85rem}.gw-vehicle-row{gap:6px}.gw-vehicle-card{font-size:.85rem}.gw-garage{padding:10px}}
 @media(max-height:520px) and (min-width:600px){.gw-session .snake-overlay .gw-level-preview{max-height:90px}.gw-session .snake-overlay-card{padding:12px}.gw-session .gw-intro-hint{font-size:.85rem;margin:8px 0}.gw-session .snake-overlay-target{font-size:1.5rem}}
+
+/* The CSS viewport also works when the browser refuses native fullscreen. */
+body.game-fullscreen #game {
+  background:radial-gradient(ellipse at 10% 0,#cff9f4,transparent 62%),linear-gradient(140deg,#f6f4ff,#e5e8ff);
+}
+body.game-fullscreen #game.gw-windowed {
+  inset:4vh 3vw; max-width:1080px; border-radius:24px; box-shadow:0 0 0 100vmax #14203dbf;
+}
+body.game-fullscreen #game.gw-windowed > .gw-session {
+  height:calc(92dvh - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)));
+}
+.gw-session .gw-fullscreen[data-expanded=true]::before { content:'⤢'; }
+@media(min-width:561px) and (min-height:521px) {
+  .gw-session .gw-fullscreen[data-expanded=true]::before { content:none; }
+}
+.gw-session .pf-icon-btn { min-height:44px; min-width:44px; border-color:#a8bcd3; }
+.gw-session .snake-canvas-wrap:has(#sk-canvas) { background:#0d2645; }
+.gw-session .gw-objective strong { background:#ffdf76; color:#1d2547; box-shadow:0 3px #de9c46; }
+.gw-session .pf-controls .pf-btn,.gw-session .sk-dbtn {
+  color:white; background:linear-gradient(#635be5,#4a39bc); border:1px solid #523bb9;
+  box-shadow:0 4px 0 #332980,inset 0 2px #ffffff4d;
+}
+.gw-session .pf-controls .pf-btn:active,.gw-session .sk-dbtn:active { color:white; background:#322788; box-shadow:none; }
+body[data-age=tiny] .gw-session { --target:62px; }
+body[data-age=child] .gw-session { --target:56px; }
+@media(min-height:521px) {
+  .gw-session .pf-controls .pf-btn { min-height:var(--target,48px); min-width:clamp(66px,20vw,152px); }
+  .gw-session .snake-dpad { grid-template-rows:var(--target,48px); }
+  .gw-session .sk-dbtn { height:100%; }
+  .gw-session .snake-hint { margin-top:5px; }
+  .gw-session .snake-canvas-wrap { margin-block:3px; }
+}
+@media(max-width:560px) {
+  .gw-session .gw-help,.gw-session .gw-pause { font-size:0; padding:6px; }
+  .gw-session .gw-help::before { content:'?'; font-size:21px; }
+  .gw-session .gw-pause::before { content:'Ⅱ'; font-size:21px; }
+  .gw-session .gw-pause[aria-pressed=true]::before { content:'▶'; }
+  .gw-session .game-round-info { overflow-wrap:anywhere; }
+  .gw-session .pf-controls { gap:6px; flex-wrap:wrap; }
+  .gw-session .pf-controls .pf-btn { padding:8px; }
+}
+.game-worlds:has(#gp-grid) > .snake-hint {
+  color:#19295a; font-size:clamp(1.5rem,3.8vw,3rem); line-height:1.15;
+  padding:clamp(20px,8vh,90px) 44px 24px; text-wrap:balance;
+}
+.game-worlds #gp-grid .pf-world-card {
+  background:#fff; border:2px solid #fff; border-radius:24px; padding:12px;
+  box-shadow:0 6px 0 #c0c7ed,0 14px 30px #25256a15;
+}
+.game-worlds #gp-grid .pf-world-card:hover { border-color:#594ce4; }
+.game-worlds #gp-grid .pf-world-title { font-size:1.2rem; margin:6px 5px 0; color:#1c2450; }
+.game-worlds #gp-grid .pf-world-meta { color:#43506b; padding:0 5px 10px; }
+@media(max-width:640px) {
+  .game-worlds:has(#gp-grid) > .snake-hint { padding:10px 48px 6px; }
+  .game-worlds #gp-grid { grid-template-columns:1fr; }
+  .game-worlds #gp-grid .pf-world-card { display:grid; grid-template-columns:36% 1fr; gap:4px; align-items:center; }
+  .game-worlds #gp-grid .gw-card-art { grid-row:1 / 3; height:100%; object-fit:cover; }
+}
+.gw-recap { margin:10px 0; padding:12px; border-radius:16px; color:#16355b; background:#d8f7ee; line-height:1.45; overflow-wrap:anywhere; }
+.gw-recap strong { display:block; font-size:1.25rem; color:#15555b; margin-bottom:4px; }
+.gw-recap button { display:block; margin:8px auto 0; }
+.gw-session .gw-objective strong { max-width:100%; overflow-wrap:anywhere; }
+.gw-session .snake-overlay-card { overflow-wrap:anywhere; }
+.gw-session .game-score-lbl { overflow-wrap:anywhere; white-space:normal; }
+@media(max-width:560px) {
+  .gw-session .game-score-box { padding-inline:5px; flex:0 0 23%; min-width:0; }
+  .gw-session .game-score-lbl { font-size:.7rem; }
+  .gw-session .snake-hud { gap:6px; }
+}
