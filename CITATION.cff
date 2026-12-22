@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use Kids AI Test in teaching or research, please cite it as below."
+title: "Kids AI Test: free AI literacy lessons and quiz for ages 5-17"
+type: software
+authors:
+  - family-names: Bitkin
+    given-names: Aleksei
+url: "https://iamalex-afk.github.io/kids-ai-test/"
+repository-code: "https://github.com/IamAlex-afk/kids-ai-test"
+license: GPL-3.0
+keywords:
+  - AI literacy
+  - AI education
+  - children
+  - open educational resources
+abstract: >-
+  A free website that explains to children aged 5-17 what AI can and cannot do,
+  with lessons by age, a quiz with sources, games and lesson plans for teachers.
+  10 languages, no accounts, no ads, no analytics.
