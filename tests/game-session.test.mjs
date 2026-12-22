@@ -5,7 +5,7 @@ import fs from 'node:fs';
 function fixture() {
   const nodes=[],timers=new Set();let active;
   class Element {
-    children=[];listeners={};attributes={};textContent='';open=false;className='';
+    children=[];dataset={};listeners={};attributes={};textContent='';open=false;className='';
     classList={add(){},remove(){},toggle(){}};
     constructor(tag){this.tag=tag;nodes.push(this);}
     append(...nodes){this.children.push(...nodes);}
@@ -50,7 +50,8 @@ test('hiding the tab pauses until explicit resume and teardown removes handlers 
 });
 test('native fullscreen toggles and is exited on teardown',async()=>{
   const f=fixture(),full=f.find('gw-fullscreen');
-  await full.fire('click');assert.ok(f.doc.fullscreenElement);assert.match(full.textContent,/Свернуть/);
+  await new Promise(resolve => setImmediate(resolve)); // auto-expand on mount
+  assert.ok(f.doc.fullscreenElement);assert.match(full.textContent,/Свернуть/);
   await full.fire('click');assert.equal(f.doc.fullscreenElement,null);
   await full.fire('click');f.dispose();assert.equal(f.doc.fullscreenElement,null);
 });

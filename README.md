@@ -72,6 +72,10 @@ python -m http.server 8080 --directory dist
 
 No accounts, no ads, no analytics, no cookies, and answers are not sent anywhere. Like any website, the host (GitHub Pages) receives ordinary page requests.
 
+## Help and contributing
+
+Corrections, translations and bug reports are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Questions: [SUPPORT.md](SUPPORT.md). What changed: [CHANGELOG.md](CHANGELOG.md). Please never post personal data about a child.
+
 ## License
 
 GPL-3.0 — see [LICENSE](LICENSE). © 2026 Aleksei Sergeevich Bitkin.
