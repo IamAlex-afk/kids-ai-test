@@ -36,6 +36,7 @@ jobs:
         if: github.event_name != 'pull_request'
         with:
           path: dist
+          include-hidden-files: true   # .well-known/security.txt
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

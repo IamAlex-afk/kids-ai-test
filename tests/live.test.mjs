@@ -48,7 +48,7 @@ test('live: a missing address is a real 404, not the home page', opts, async () 
 test('live: page resources, sitemap and robots load', opts, async () => {
   for (const p of ['css/main.css', 'css/workshop.css', 'css/entry.css', 'js/entry.js', 'js/core.js',
     'data/ru.js', 'assets/workshop/hero.webp', 'assets/workshop/hero-small.webp', 'sw.js', 'manifest.json',
-    'sitemap.xml', 'robots.txt']) {
+    'sitemap.xml', 'robots.txt', '.well-known/security.txt']) {
     const r = await get(p);
     assert.equal(r.status, 200, p);
   }
