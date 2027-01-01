@@ -4,6 +4,6 @@
   "description": "Lighthouse reports of the built site (dist/) in CI. Not published, not loaded by the site.",
   "type": "module",
   "devDependencies": {
-    "lighthouse": "13.6.0"
+    "lighthouse": "13.9.1"
   }
 }
